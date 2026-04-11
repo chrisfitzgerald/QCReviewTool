@@ -1,0 +1,71 @@
+:root {
+  /* === Palette (internal reference — do not use directly in component CSS) === */
+  --palette-white: #ffffff;
+  --palette-white-05: #f8fafc;
+  --palette-gray-10: #e8edf4;
+  --palette-gray-20: #d0d9e7;
+  --palette-gray-50: #718096;
+  --palette-gray-60: #5a6678;
+  --palette-gray-70: #434c5a;
+  --palette-gray-80: #2c323c;
+  --palette-blue-10: #e8f3fd;
+  --palette-blue-50: #1460aa;
+  --palette-blue-60: #0d4f8f;
+  --palette-red-60: #bc3131;
+  --palette-red-70: #9b2828;
+
+  /* === Semantic Colors === */
+  --color-interactive: var(--palette-blue-50);
+  --color-interactive-hover: var(--palette-blue-60);
+  --color-interactive-highlight: var(--palette-blue-10);
+  --color-bg: var(--palette-gray-10);
+  --color-bg-white: var(--palette-white);
+  --color-bg-subtle: var(--palette-white-05);
+  --color-bg-highlight: var(--palette-blue-10);
+  --color-text-primary: var(--palette-gray-80);
+  --color-text-secondary: var(--palette-gray-70);
+  --color-text-secondary-on-white: var(--palette-gray-60);
+  --color-text-placeholder: var(--palette-gray-50);
+  --color-text-on-dark: var(--palette-white);
+  --color-border: var(--palette-gray-50);
+  --color-border-form: var(--palette-gray-50);
+  --color-border-light: var(--palette-gray-20);
+  --color-alert: var(--palette-red-60);
+  --color-alert-hover: var(--palette-red-70);
+  --color-modal-overlay: rgba(90, 102, 120, 0.5);
+
+  /* === Typography === */
+  --font-family: "Roboto", arial, helvetica, sans-serif;
+  --font-weight-standard: 400;
+  --font-weight-bold: 700;
+  --font-size-h1: 26px;    --line-height-h1: 32px;
+  --font-size-h2: 22px;    --line-height-h2: 27px;
+  --font-size-h3: 18px;    --line-height-h3: 20px;
+  --font-size-base: 14px;  --line-height-base: 18px;
+  --font-size-caption: 12px; --line-height-caption: 16px; --letter-spacing-caption: 0.5px;
+
+  /* === Spacing === */
+  --space-xxs: 0.125rem;
+  --space-xs:  0.25rem;
+  --space-s:   0.5rem;
+  --space-m:   0.75rem;
+  --space-l:   1rem;
+  --space-xl:  1.5rem;
+  --space-xxl: 2rem;
+  --space-xxxl: 3rem;
+
+  /* === Shadows === */
+  --shadow-1: 0 1px 3px rgba(99 107 127 / 20%), 0 2px 2px rgba(99 107 127 / 12%), 0 0 2px rgba(99 107 127 / 14%);
+  --shadow-2: 0 1px 5px rgba(99 107 127 / 20%), 0 3px 4px rgba(99 107 127 / 12%), 0 2px 4px rgba(99 107 127 / 14%);
+
+  /* === Border Radius === */
+  --radius-default: 3px;
+  --radius-inner: 2px;
+
+  /* === Component Tokens === */
+  --btn-padding: 6px 15px;
+  --btn-border-width: 1px;
+  --btn-border-style: solid;
+  --input-height: 2rem;
+  --link-font-weight: 600;
+}

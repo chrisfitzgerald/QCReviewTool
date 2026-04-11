@@ -10,6 +10,10 @@ const TEAM_VERTICALS = [
   'Privacy Preservation and Collection',
 ];
 
+const TAB_LABELS = {
+  'Privacy Preservation and Collection': 'PPC',
+};
+
 const ROLES = ["AA", "AS", "Senior", "Lead"];
 const ROLE_QUOTA = { AA: 5, AS: 5, Senior: 3, Lead: 3 };
 
@@ -35,7 +39,7 @@ function parseQCTargets(input) {
 }
 
 function assignQCers(qcers, qcTargets) {
-  // Run the assignment logic up to 10 times, pick the most balanced result
+  // Run the assignment logic up to 20 times, pick the most balanced result
   let bestAssignments = null;
   let bestSkipped = null;
   let bestDiff = Infinity;
@@ -95,7 +99,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [editingQCers, setEditingQCers] = useState(false);
   const [editingQCTargets, setEditingQCTargets] = useState(false);
-  const [qcersDraft, setQCersDraft] = useState('');
+  const [qcersDraft, setQCersDraft] = useState([]);   // array of { name }
   const [qcTargetsDraft, setQCTargetsDraft] = useState([]);
   const [showHowTo, setShowHowTo] = useState(false);
   const [showTabsMenu, setShowTabsMenu] = useState(false);
@@ -144,7 +148,6 @@ export default function App() {
 
   // On load, parse loaded qcTargetsInput (string) to array if needed
   useEffect(() => {
-    // If backend returns string, parse; else use as is
     if (typeof qcTargetsInput === "string") {
       setQCTargets(parseQCTargets(qcTargetsInput));
     } else if (Array.isArray(qcTargetsInput)) {
@@ -169,7 +172,6 @@ export default function App() {
   // Animated assignment reveal
   const animateAssignments = async (qcers, qcTargets, assignmentsObj) => {
     setAnimating(true);
-    // Prepare empty assignments
     let tempAssignments = {};
     qcers.forEach(qcer => { tempAssignments[qcer] = []; });
     setAssignments({ ...tempAssignments });
@@ -213,31 +215,14 @@ export default function App() {
     }
   };
 
-  // Save on input change (no longer auto-save)
-  const handleQCersInput = (val) => {
-    setQCersInput(val);
-  };
-  const handleQCTargetsInput = (val) => {
-    setQCTargetsInput(val);
-  };
-
-  // New: Save lists without assigning
-  const handleSaveLists = () => {
-    const qcers = parseQCers(qcersInput);
-    const qcTargets = parseQCTargets(qcTargetsInput);
-    saveTabData(qcers, qcTargets, assignments); // Save current lists, keep assignments unchanged
-    setError('Lists saved!');
-    setTimeout(() => setError(''), 1500);
-  };
-
-  // Save handler for table
+  // Save handler for QC Targets table
   const handleSaveQCTargets = () => {
     setQCTargets(qcTargetsDraft);
     setEditingQCTargets(false);
     saveTabData(parseQCers(qcersInput), qcTargetsDraft, assignments);
   };
 
-  // Table row handlers
+  // QC Targets row handlers
   const handleQCTargetNameChange = (idx, value) => {
     setQCTargetsDraft((draft) =>
       draft.map((t, i) => (i === idx ? { ...t, name: value } : t))
@@ -255,9 +240,21 @@ export default function App() {
     setQCTargetsDraft((draft) => draft.filter((_, i) => i !== idx));
   };
 
+  // QCers row handlers
+  const handleQCerNameChange = (idx, value) => {
+    setQCersDraft((draft) => draft.map((q, i) => i === idx ? { ...q, name: value } : q));
+  };
+  const handleAddQCer = () => {
+    setQCersDraft((draft) => [...draft, { name: '' }]);
+  };
+  const handleRemoveQCer = (idx) => {
+    setQCersDraft((draft) => draft.filter((_, i) => i !== idx));
+  };
+
   return (
     <>
       <div className={styles.tabStrip}>
+        <span className={styles.tabTitle}>QC Assignment Tool</span>
         {isMobileTabs ? (
           <div className={styles.hamburgerMenuWrapper}>
             <button
@@ -274,22 +271,32 @@ export default function App() {
             </button>
           </div>
         ) : (
-          TEAM_VERTICALS.map((vertical) => (
-            <button
-              key={vertical}
-              className={
-                activeTab === vertical
-                  ? `${styles.tab} ${styles.activeTab}`
-                  : styles.tab
-              }
-              onClick={() => setActiveTab(vertical)}
-              type="button"
-            >
-              {vertical}
-            </button>
-          ))
+          <div className={styles.tabsGroup}>
+            {TEAM_VERTICALS.map((vertical) => (
+              <button
+                key={vertical}
+                className={
+                  activeTab === vertical
+                    ? `${styles.tab} ${styles.activeTab}`
+                    : styles.tab
+                }
+                onClick={() => setActiveTab(vertical)}
+                type="button"
+              >
+                {TAB_LABELS[vertical] || vertical}
+              </button>
+            ))}
+          </div>
         )}
       </div>
+      <button
+        className={styles.helpButton}
+        onClick={() => setShowHowTo(true)}
+        type="button"
+        aria-label="How to use"
+      >
+        ?
+      </button>
       {isMobileTabs && showTabsMenu && (
         <div className={styles.tabsDropdown}>
           {TEAM_VERTICALS.map((vertical) => (
@@ -312,7 +319,6 @@ export default function App() {
         </div>
       )}
       <div className={styles.card}>
-        <h1>QC Assignment Tool</h1>
         {loading ? (
           <div className={styles.centered}>Loading...</div>
         ) : (
@@ -320,139 +326,182 @@ export default function App() {
             <div className={styles.mainFlex}>
               {/* Left column: QCers and QC Targets lists */}
               <div className={styles.leftCol}>
-                <div>
-                  <label htmlFor="qcers">QCers</label>
+                <div className={styles.qcersSection}>
+                  <div className={styles.labelRow}>
+                    <label htmlFor="qcers">QCers</label>
+                    {!editingQCers && (
+                      <button
+                        className={styles.iconButton}
+                        onClick={() => {
+                          setEditingQCers(true);
+                          setQCersDraft(parseQCers(qcersInput).map(name => ({ name })));
+                          setEditingQCTargets(false);
+                        }}
+                        type="button"
+                        title="Edit QCers"
+                        aria-label="Edit QCers"
+                      >Edit</button>
+                    )}
+                  </div>
                   {editingQCers ? (
                     <>
-                      <textarea
-                        id="qcers"
-                        value={qcersDraft}
-                        onChange={e => setQCersDraft(e.target.value)}
-                        placeholder="e.g. Alice, Bob"
-                      />
-                      <button onClick={() => {
-                        setQCersInput(qcersDraft);
-                        setEditingQCers(false);
-                        // Persist the new QCers list to backend
-                        const qcers = parseQCers(qcersDraft);
-                        const qcTargets = parseQCTargets(qcTargetsInput);
-                        saveTabData(qcers, qcTargets, assignments);
-                      }} className={styles.marginRight}>Save</button>
-                      <button onClick={() => {
-                        setEditingQCers(false);
-                        setQCersDraft(qcersInput);
-                      }}>Cancel</button>
+                      <div className={styles.editRows}>
+                        {qcersDraft.map((qcer, idx) => (
+                          <div key={idx} className={styles.editRow}>
+                            <input
+                              type="text"
+                              value={qcer.name}
+                              onChange={e => handleQCerNameChange(idx, e.target.value)}
+                              placeholder="e.g. Alice"
+                            />
+                            <button
+                              type="button"
+                              className={styles.deleteRowButton}
+                              onClick={() => handleRemoveQCer(idx)}
+                              title="Remove"
+                            >×</button>
+                          </div>
+                        ))}
+                      </div>
+                      <div className={styles.buttonRow}>
+                        <button type="button" onClick={handleAddQCer}>Add QCer</button>
+                        <button onClick={() => {
+                          const names = qcersDraft.map(q => q.name).filter(Boolean);
+                          setQCersInput(names.join(', '));
+                          setEditingQCers(false);
+                          saveTabData(names, qcTargets, assignments);
+                        }}>Save</button>
+                        <button onClick={() => setEditingQCers(false)}>Cancel</button>
+                      </div>
                     </>
                   ) : (
-                    <>
-                      <div className={styles.listContainer}>
-                        <ul className={styles.noListStyle}>
+                    <div className={styles.listContainer}>
+                      <table className={styles.qcTable}>
+                        <thead>
+                          <tr><th>Name</th></tr>
+                        </thead>
+                        <tbody>
                           {parseQCers(qcersInput).length === 0 ? (
-                            <li className={styles.muted}>No QCers listed</li>
+                            <tr><td className={styles.muted}>No QCers listed</td></tr>
                           ) : (
-                            parseQCers(qcersInput).map((name, idx) => <li key={idx}>{name}</li>)
+                            parseQCers(qcersInput).map((name, idx) => (
+                              <tr key={idx}>
+                                <td title={name}>{name}</td>
+                              </tr>
+                            ))
                           )}
-                        </ul>
-                      </div>
-                      <button onClick={() => {
-                        setEditingQCers(true);
-                        setQCersDraft(parseQCers(qcersInput).join('\n'));
-                      }}>Edit</button>
-                    </>
+                        </tbody>
+                      </table>
+                    </div>
                   )}
                 </div>
                 <div>
-                  <label>QC Targets</label>
+                  <div className={styles.labelRow}>
+                    <label>QC Targets</label>
+                    {!editingQCTargets && (
+                      <button
+                        className={styles.iconButton}
+                        onClick={() => {
+                          setEditingQCTargets(true);
+                          setQCTargetsDraft(qcTargets);
+                          setEditingQCers(false);
+                        }}
+                        type="button"
+                        title="Edit QC Targets"
+                        aria-label="Edit QC Targets"
+                      >Edit</button>
+                    )}
+                  </div>
                   {editingQCTargets ? (
                     <>
+                      <div className={styles.editRows}>
+                        {qcTargetsDraft.map((target, idx) => (
+                          <div key={idx} className={styles.editRow}>
+                            <input
+                              type="text"
+                              value={target.name}
+                              onChange={e => handleQCTargetNameChange(idx, e.target.value)}
+                              placeholder="e.g. Gilbert"
+                            />
+                            <select
+                              value={target.role}
+                              onChange={e => handleQCTargetRoleChange(idx, e.target.value)}
+                            >
+                              {ROLES.map(role => (
+                                <option key={role} value={role}>{role}</option>
+                              ))}
+                            </select>
+                            <button
+                              type="button"
+                              className={styles.deleteRowButton}
+                              onClick={() => handleRemoveQCTarget(idx)}
+                              title="Remove"
+                            >×</button>
+                          </div>
+                        ))}
+                      </div>
+                      <div className={styles.buttonRow}>
+                        <button type="button" onClick={handleAddQCTarget}>Add Target</button>
+                        <button onClick={handleSaveQCTargets}>Save</button>
+                        <button onClick={() => { setEditingQCTargets(false); setQCTargetsDraft(qcTargets); }}>Cancel</button>
+                      </div>
+                    </>
+                  ) : (
+                    <div className={`${styles.listContainer} ${styles.scrollableList}`}>
                       <table className={styles.qcTable}>
                         <thead>
                           <tr>
                             <th>Name</th>
                             <th>Role</th>
-                            <th></th>
                           </tr>
                         </thead>
                         <tbody>
-                          {qcTargetsDraft.map((target, idx) => (
-                            <tr key={idx}>
-                              <td>
-                                <input
-                                  type="text"
-                                  value={target.name}
-                                  onChange={e => handleQCTargetNameChange(idx, e.target.value)}
-                                  placeholder="e.g. Gilbert"
-                                />
-                              </td>
-                              <td>
-                                <select
-                                  value={target.role}
-                                  onChange={e => handleQCTargetRoleChange(idx, e.target.value)}
-                                >
-                                  {ROLES.map(role => (
-                                    <option key={role} value={role}>{role}</option>
-                                  ))}
-                                </select>
-                              </td>
-                              <td>
-                                <button type="button" onClick={() => handleRemoveQCTarget(idx)}>-</button>
-                              </td>
-                            </tr>
-                          ))}
+                          {qcTargets.length === 0 ? (
+                            <tr><td colSpan={2} className={styles.muted}>No QC Targets listed</td></tr>
+                          ) : (
+                            qcTargets.map((target, idx) => (
+                              <tr key={idx}>
+                                <td title={target.name}>{target.name}</td>
+                                <td>{target.role}</td>
+                              </tr>
+                            ))
+                          )}
                         </tbody>
                       </table>
-                      <button type="button" onClick={handleAddQCTarget}>Add Target</button>
-                      <button onClick={handleSaveQCTargets} className={styles.marginRight}>Save</button>
-                      <button onClick={() => { setEditingQCTargets(false); setQCTargetsDraft(qcTargets); }}>Cancel</button>
-                    </>
-                  ) : (
-                    <>
-                      <div className={styles.listContainer}>
-                        <table className={styles.qcTable}>
-                          <thead>
-                            <tr>
-                              <th>Name</th>
-                              <th>Role</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {qcTargets.length === 0 ? (
-                              <tr><td colSpan={2} className={styles.muted}>No QC Targets listed</td></tr>
-                            ) : (
-                              qcTargets.map((target, idx) => (
-                                <tr key={idx}>
-                                  <td>{target.name}</td>
-                                  <td>{target.role}</td>
-                                </tr>
-                              ))
-                            )}
-                          </tbody>
-                        </table>
-                      </div>
-                      <button onClick={() => { setEditingQCTargets(true); setQCTargetsDraft(qcTargets); }}>Edit</button>
-                    </>
+                    </div>
                   )}
                 </div>
               </div>
-              {/* Right column: Assign button, error, and results */}
+              {/* Right column: assignments */}
               <div className={styles.rightCol}>
-                <button onClick={handleAssign} className={styles.maxWidthButton} disabled={animating}>
-                  {animating ? 'Assigning...' : 'Assign QCers'}
-                </button>
-                {animating && (
-                  <div className={styles.secondaryText} style={{ marginBottom: '1rem' }}>
-                    Distributing assignments... {animationProgress.toFixed(0)}%
+                <div className={styles.labelRow}>
+                  <label>Assignments</label>
+                  <div className={styles.outputPanelHeaderActions}>
+                    {animating && (
+                      <span className={styles.secondaryText}>
+                        {animationProgress.toFixed(0)}%
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={handleAssign}
+                      disabled={animating}
+                      title="Assign QCers"
+                    >
+                      {animating ? 'Assigning...' : 'Assign QCers'}
+                    </button>
+                  </div>
+                </div>
+                {error && (
+                  <div className={styles.errorText}>{error}</div>
+                )}
+                {lastAssigned && (
+                  <div className={styles.secondaryText}>
+                    Last assigned: {new Date(lastAssigned).toLocaleString()}
                   </div>
                 )}
-                {error && <div className={styles.errorText}>{error}</div>}
-                {assignments && (
-                  <div className={styles.result}>
-                    {lastAssigned && (
-                      <div className={styles.secondaryText}>
-                        Last assigned: {new Date(lastAssigned).toLocaleString()}
-                      </div>
-                    )}
-                    <h2 className={styles.assignmentHeading}>Assignments</h2>
+                <div className={`${styles.listContainer} ${styles.outputPanelPadded}`}>
+                  {assignments ? (
                     <ul className={styles.noListStyle}>
                       {Object.entries(assignments).map(([qcer, assignedTargets]) => {
                         // Filter out empty assignments
@@ -470,10 +519,10 @@ export default function App() {
                         //  .join(' + ');
                         return (
                           <li key={qcer} className={styles.assignmentItem}>
-                            <strong>{qcer} ({weightedTotal} ticket{weightedTotal !== 1 ? 's' : ''}{/*{breakdown ? `: ${breakdown}` : ''}*/})</strong>:
+                            <strong title={qcer}>{qcer} ({weightedTotal} ticket{weightedTotal !== 1 ? 's' : ''}{/*{breakdown ? `: ${breakdown}` : ''}*/})</strong>
                             <ul className={styles.assignmentSubList}>
                               {filteredTargets.map(({ name, role }) => (
-                                <li key={name + role}>
+                                <li key={name + role} title={name}>
                                   {name} ({ROLE_QUOTA[role]})
                                 </li>
                               ))}
@@ -482,20 +531,15 @@ export default function App() {
                         );
                       })}
                     </ul>
-                  </div>
-                )}
+                  ) : (
+                    <span className={styles.muted}>Run an assignment to see results</span>
+                  )}
+                </div>
               </div>
             </div>
           </>
         )}
       </div>
-      {/* How to Use Button */}
-      <button
-        className={`${styles.howToButton} ${styles.marginAutoBlock}`}
-        onClick={() => setShowHowTo(true)}
-      >
-        How to Use
-      </button>
       {/* Modal Overlay */}
       {showHowTo && (
         <div className={styles.modalOverlay}>
@@ -507,21 +551,20 @@ export default function App() {
               </li>
               <li>
                 <b>View or Edit QCers and QC Targets:</b> QCers are reviewers; QC Targets are those being reviewed.<br/>
-                Click <b>Edit</b> to modify either list, then <b>Save</b>.<br/>
-                <b>For QC Targets:</b> When editing, you can now select a <b>role</b> (AA, AS, Senior, Lead) for each target using the dropdown next to their name. This role determines the quota weight for assignment balancing.
+                Click the <b>Edit</b> button in a section header to edit that list, then <b>Save</b>.<br/>
+                <b>For QC Targets:</b> When editing, select a <b>role</b> (AA, AS, Senior, Lead) for each target. This determines the quota weight for assignment balancing.
               </li>
               <li>
                 <b>Assign QCers:</b> Click <b>Assign QCers</b> to randomly assign reviewers, ensuring no one reviews themselves.<br/>
-                <b>Balanced by Role:</b> The tool will balance assignments so that each QCer receives a fair distribution of targets, taking into account the role quotas (e.g., AA/AS/Senior/Lead). Higher-weighted roles count more toward a QCer's assignment load.
+                <b>Balanced by Role:</b> The tool balances assignments so each QCer receives a fair distribution of targets, weighted by role quotas.
               </li>
               <li>
-                <b>Review Assignments:</b> See the assignments and last assigned time on the right. Each QCer's assignment shows the total weighted tickets by role.
+                <b>Review Assignments:</b> See the assignments and last assigned time on the right. Each QCer's assignment shows their total weighted ticket count.
               </li>
             </ol>
             <ul>
-              <li><b>No Self-Review:</b> The tool never assigns someone to review themselves. <b>Note:</b> This check is based on exact text matches between the QCers and QC Targets lists. If there is any difference in spelling, extra spaces, or formatting, the check will not work as expected. Please ensure names are entered consistently in both lists.</li>
+              <li><b>No Self-Review:</b> The tool never assigns someone to review themselves. Names must match exactly between both lists.</li>
               <li><b>Unassigned Targets:</b> If a QC Target can't be assigned, a warning appears.</li>
-              <li><b>Saving Lists:</b> You can save your lists without assigning by clicking <b>Save</b> after editing.</li>
             </ul>
             <button
               className={`${styles.closeModalButton} ${styles.marginTop}`}
