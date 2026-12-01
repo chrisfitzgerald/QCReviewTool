@@ -327,7 +327,7 @@ export default function App() {
               {/* Left column: QCers and QC Targets lists */}
               <div className={styles.leftCol}>
                 <div className={styles.qcersSection}>
-                  <div className={styles.labelRow}>
+                  <div className={`${styles.labelRow} ${styles.stickyRow}`}>
                     <label htmlFor="qcers">QCers</label>
                     {!editingQCers && (
                       <button
@@ -396,7 +396,7 @@ export default function App() {
                   )}
                 </div>
                 <div>
-                  <div className={styles.labelRow}>
+                  <div className={`${styles.labelRow} ${styles.stickyRow}`}>
                     <label>QC Targets</label>
                     {!editingQCTargets && (
                       <button

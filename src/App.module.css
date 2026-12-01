@@ -87,7 +87,7 @@ button:hover {
   position: fixed;
   top: 0;
   left: 0;
-  width: 100vw;
+  right: 0;
   display: flex;
   align-items: center;
   background: var(--color-bg);
@@ -210,7 +210,7 @@ button:hover {
 /* Keeps the Assign button visible below the fixed tab strip while scrolling */
 .stickyHeader {
   position: sticky;
-  top: 5rem;
+  top: 4.25rem; /* tab strip height: 44px tab + 2 * space-m padding */
   z-index: 50;
   background: var(--color-bg);
   padding-top: var(--space-s);
@@ -219,6 +219,16 @@ button:hover {
 
 .stickyHeader .labelRow {
   margin-bottom: var(--space-xs);
+}
+
+/* Left-column section headers (QCers / QC Targets) stay visible while scrolling */
+.stickyRow {
+  position: sticky;
+  top: 4.25rem; /* tab strip height: 44px tab + 2 * space-m padding */
+  z-index: 50;
+  background: var(--color-bg);
+  padding: var(--space-s) 0;
+  margin-bottom: 0;
 }
 
 .qcersSection {
