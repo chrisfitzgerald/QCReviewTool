@@ -474,6 +474,7 @@ export default function App() {
               </div>
               {/* Right column: assignments */}
               <div className={styles.rightCol}>
+                <div className={styles.stickyHeader}>
                 <div className={styles.labelRow}>
                   <label>Assignments</label>
                   <div className={styles.outputPanelHeaderActions}>
@@ -500,6 +501,7 @@ export default function App() {
                     Last assigned: {new Date(lastAssigned).toLocaleString()}
                   </div>
                 )}
+                </div>
                 <div className={`${styles.listContainer} ${styles.outputPanelPadded}`}>
                   {assignments ? (
                     <ul className={styles.noListStyle}>

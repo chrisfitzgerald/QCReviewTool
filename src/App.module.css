@@ -207,6 +207,20 @@ button:hover {
   padding: 0 var(--space-xl);
 }
 
+/* Keeps the Assign button visible below the fixed tab strip while scrolling */
+.stickyHeader {
+  position: sticky;
+  top: 5rem;
+  z-index: 50;
+  background: var(--color-bg);
+  padding-top: var(--space-s);
+  margin-bottom: var(--space-s);
+}
+
+.stickyHeader .labelRow {
+  margin-bottom: var(--space-xs);
+}
+
 .qcersSection {
   display: flex;
   flex-direction: column;
